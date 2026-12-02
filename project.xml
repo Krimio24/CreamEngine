@@ -13,7 +13,7 @@
 	<ios deployment="13.0" binaries="arm64" />
 	<haxedef name="HXCPP_CPP17" if="ios" />
 	<android target-sdk-version="34" min-sdk-version="23" />
-	<template path="templates" if="android" />
+	<template path="templates/android/template/app/src/main/java/org/haxe/lime/GameActivity.java" rename="app/src/main/java/org/haxe/lime/GameActivity.java" if="android" />
 	
 	<source path="Source" />
 
