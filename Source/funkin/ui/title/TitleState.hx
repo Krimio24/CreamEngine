@@ -16,6 +16,7 @@ import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import flixel.system.scaleModes.FillScaleMode;
 import funkin.Conductor;
+import funkin.ui.Alphabet;
 import funkin.ui.title.AttractState;
 import openfl.utils.Assets;
 
@@ -91,7 +92,7 @@ class TitleState extends FlxState {
 	var prompt:FlxSprite;
 	var newgroundsLogo:FlxSprite;
 	var introCover:FlxSprite;
-	var creditTexts:Array<FlxText> = [];
+	var creditTexts:Array<Alphabet> = [];
 	var introLines:Array<String> = [];
 	var wackyText:Array<String> = ["Friday", "Night Funkin"];
 	var lastIntroBeat:Int = 0;
@@ -239,18 +240,26 @@ class TitleState extends FlxState {
 			return;
 		}
 
-		if (FlxG.keys.justPressed.ENTER && introStarted && !FlxG.keys.pressed.ALT) {
+		var gp = FlxG.gamepads.lastActive;
+		var acceptPressed = (FlxG.keys.justPressed.ENTER && !FlxG.keys.pressed.ALT)
+			|| FlxG.keys.justPressed.SPACE
+			|| (gp != null && (gp.justPressed.A || gp.justPressed.START));
+
+		if (acceptPressed && introStarted) {
 			if (!skippedIntro) {
 				skipIntro();
-			} else if (!transitioning && onStart != null) {
+			} else if (!transitioning) {
 				transitioning = true;
-				FlxG.switchState(() -> new MainMenuState());
 				#if (cpp && windows)
 				if (attractTimer != null) attractTimer.cancel();
 				#end
 				if (prompt != null) prompt.animation.play("idle", true);
+				FlxG.sound.play("assets/ui/main-menu/confirm-menu.ogg");
 				FlxG.camera.flash(FlxColor.WHITE, 0.5);
-				new FlxTimer().start(0.5, function(_:FlxTimer) onStart());
+				new FlxTimer().start(0.5, function(_:FlxTimer) {
+					if (onStart != null) onStart();
+					else FlxG.switchState(() -> new MainMenuState());
+				});
 			}
 		}
 	}
@@ -354,9 +363,9 @@ class TitleState extends FlxState {
 	}
 
 	function addCredit(value:String):Void {
-		var text = new FlxText(0, 190 + creditTexts.length * 60, FlxG.width, value, 48);
-		text.alignment = "center";
-		text.setBorderStyle(OUTLINE, FlxColor.BLACK, 2);
+		var text = new Alphabet(FlxG.width * 0.5, 190 + creditTexts.length * 70, value, true);
+		text.setScale(0.85);
+		text.setAlignmentFromString("center");
 		creditTexts.push(text);
 		add(text);
 		HapticUtil.vibrateFor(0, 0.1, 0.1, 100);

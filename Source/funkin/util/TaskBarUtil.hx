@@ -8,6 +8,7 @@ enum abstract TaskbarState(Int) from Int to Int {
     var Paused = 8;
 }
 
+#if (cpp && windows)
 @:buildXml("
 <target id='haxe'>
     <lib name='ole32.lib' if='windows'/>
@@ -146,6 +147,7 @@ static void taskbarShutdown() {
     }
 }
 ')
+#end
 
 class TaskBarUtil {
     public static function setProgress(percent:Float):Void {

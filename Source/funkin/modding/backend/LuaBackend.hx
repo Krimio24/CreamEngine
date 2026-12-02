@@ -3,7 +3,7 @@ package funkin.modding.backend;
 import haxe.ds.StringMap;
 import funkin.modding.FunkinServer;
 
-#if cpp
+#if (cpp && windows)
 @:buildXml('
 <target id="haxe">
   <compilerflag value="-IC:/Users/krist/OneDrive/Escritorio/Kristian/CreamEngine/funkin-lua/lua"/>
@@ -33,7 +33,7 @@ class LuaBackend
         if (initialized)
             return true;
 
-        #if cpp
+        #if (cpp && windows)
         try
         {
             initialized = untyped __cpp__('lua_init()');
@@ -56,7 +56,7 @@ class LuaBackend
         if (!initialized)
             return;
 
-        #if cpp
+        #if (cpp && windows)
         untyped __cpp__('lua_close_engine()');
         #end
 
@@ -66,7 +66,7 @@ class LuaBackend
 
     public static function loadFile(path:String):Bool
     {
-        #if cpp
+        #if (cpp && windows)
         if (!initialized && !initialize())
             return false;
 
@@ -86,7 +86,7 @@ class LuaBackend
 
     public static function execute(code:String, ?chunkname:String = "mod.lua"):Bool
     {
-        #if cpp
+        #if (cpp && windows)
         if (!initialized && !initialize())
             return false;
 
@@ -157,7 +157,7 @@ class LuaBackend
 
     public static function drainCallbacks():Void
     {
-        #if cpp
+        #if (cpp && windows)
         if (!initialized)
             return;
 

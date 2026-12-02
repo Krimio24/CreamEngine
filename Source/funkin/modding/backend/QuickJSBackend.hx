@@ -2,7 +2,7 @@ package funkin.modding.backend;
 
 import haxe.ds.StringMap;
 
-#if cpp
+#if (cpp && windows)
 @:buildXml('
 <target id="haxe">
   <lib name="C:/Users/krist/OneDrive/Escritorio/Kristian/CreamEngine/lib/quickjs_static.lib" if="windows"/>
@@ -31,7 +31,7 @@ class QuickJSBackend
         if (initialized)
             return true;
 
-        #if cpp
+        #if (cpp && windows)
         try
         {
             initialized = untyped __cpp__('qjs_init()');
@@ -57,7 +57,7 @@ class QuickJSBackend
         if (!initialized)
             return;
 
-        #if cpp
+        #if (cpp && windows)
         untyped __cpp__('qjs_close()');
         #end
 
@@ -70,7 +70,7 @@ class QuickJSBackend
         if (!initialized && !initialize())
             return false;
 
-        #if cpp
+        #if (cpp && windows)
         return untyped __cpp__('qjs_run_script(code.c_str(), filename.c_str())');
         #elseif js
         try
@@ -90,7 +90,7 @@ class QuickJSBackend
 
     public static function loadFile(path:String):Bool
     {
-        #if cpp
+        #if (cpp && windows)
         if (!initialized && !initialize())
             return false;
 
@@ -105,7 +105,7 @@ class QuickJSBackend
 
     public static function executeTypeScript(code:String, ?filename:String = "Main.ts"):Bool
     {
-        #if cpp
+        #if (cpp && windows)
         if (!initialized && !initialize())
             return false;
 
@@ -177,7 +177,7 @@ class QuickJSBackend
 
     public static function drainCallbacks():Void
     {
-        #if cpp
+        #if (cpp && windows)
         if (!initialized)
             return;
 

@@ -2,6 +2,10 @@ package funkin.ui.mainmenu;
 
 import funkin.ui.title.TitleState;
 import funkin.ui.story.StoryMenuState;
+import funkin.ui.freeplay.FreeplayState;
+import funkin.ui.credits.CreditsState;
+import funkin.ui.mods.ModsMenuState;
+import funkin.ui.options.OptionsState;
 import flixel.input.gamepad.FlxGamepad;
 import flixel.FlxG;
 import flixel.FlxSprite;
@@ -71,8 +75,8 @@ class MainMenuState extends FlxState {
 
 		itemCallbacks = [
 			() -> FlxG.switchState(() -> new StoryMenuState()),
-			() -> FlxG.switchState(() -> new StoryMenuState()), // Will route to FreeplayState next
-			() -> FlxG.switchState(() -> new StoryMenuState()), // Will route to OptionsState
+			() -> FlxG.switchState(() -> new FreeplayState()),
+			() -> { OptionsState.onPlayState = false; FlxG.switchState(() -> new OptionsState()); },
 			() -> FlxG.openURL("https://ninja-muffin24.itch.io/funkin")
 		];
 
@@ -243,6 +247,17 @@ class MainMenuState extends FlxState {
 			selectItem(selectedIndex - 1);
 		} else if (down) {
 			selectItem(selectedIndex + 1);
+		}
+
+		if (FlxG.keys.justPressed.M) {
+			FlxG.sound.play("assets/ui/main-menu/confirm-menu.ogg", 0.5);
+			FlxG.switchState(() -> new ModsMenuState());
+			return;
+		}
+		if (FlxG.keys.justPressed.C) {
+			FlxG.sound.play("assets/ui/main-menu/confirm-menu.ogg", 0.5);
+			FlxG.switchState(() -> new CreditsState());
+			return;
 		}
 
 		if (accept) {

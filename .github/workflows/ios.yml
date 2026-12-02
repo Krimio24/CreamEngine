@@ -1,0 +1,72 @@
+name: Build CreamEngine iOS
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: '4.3.6'
+
+      - name: Setup Haxelib & dependencies
+        run: |
+          mkdir -p ~/haxelib
+          haxelib setup ~/haxelib
+          haxelib install lime 8.3.2 --always
+          haxelib install openfl 9.5.2 --always
+          haxelib install flixel 6.2.0 --always
+          haxelib install flixel-addons 4.0.2 --always
+          haxelib install flxanimate 4.0.0 --always
+          haxelib install extension-haptics 1.0.4 --always
+          haxelib install hxcpp 4.3.15 --always
+          haxelib run lime setup -y
+
+      - name: Build Haxe + Xcode project for iOS (arm64)
+        run: |
+          haxelib run lime update ios -final
+          haxelib run lime build ios -final -DHXCPP_ARM64 || true
+
+      - name: Build unsigned iOS .app with xcodebuild
+        run: |
+          XCODEPROJ=$(find export/ios -maxdepth 2 -name "*.xcodeproj" | head -n 1)
+          echo "Using Xcode project: $XCODEPROJ"
+          SCHEME=$(basename "$XCODEPROJ" .xcodeproj)
+          xcodebuild \
+            -project "$XCODEPROJ" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            BUILD_DIR="$PWD/export/ios/xcode-build" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH=$(find export/ios/xcode-build -name "*.app" | head -n 1)
+          echo "Found app: $APP_PATH"
+          mkdir -p export/ios/ipa/Payload
+          cp -R "$APP_PATH" export/ios/ipa/Payload/
+          cd export/ios/ipa
+          zip -r -y CreamEngine-iOS-unsigned.ipa Payload
+
+      - name: Upload CreamEngine iOS IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CreamEngine-iOS-unsigned
+          path: export/ios/ipa/CreamEngine-iOS-unsigned.ipa
